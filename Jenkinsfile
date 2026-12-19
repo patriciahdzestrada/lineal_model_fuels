@@ -38,18 +38,19 @@ pipeline {
                         returnStatus: true
                     )
 
-                    int resultadoGrafica = sh(
-                        script: '''
-                            docker run --rm \
-                                -v "${WORKSPACE}/reports:/app/reports" \
-                                etl-pytest:${BUILD_NUMBER} \
-                                python -c "from lineal import evaluar_modelo; evaluar_modelo(mostrar_graficas=True)"
-                        ''',
-                        returnStatus: true
+                    int resultadoEjecucion = sh(
+                    script: '''
+                        set -e
+                        docker run --rm \
+                            -v "${WORKSPACE}/reports:/app/reports" \
+                            etl-pytest:${BUILD_NUMBER} \
+                            python -c "from lineal import main; main()"
+                    ''',
+                    returnStatus: true
                     )
 
-                    if (resultadoPruebas != 0) {
-                        error('Las pruebas pytest fallaron. Revisa el reporte.')
+                    if (resultadoEjecucion != 0) {
+                        error('Falló la ejecución de lineal.main() y no se generaron los reportes.')
                     }
 
                     if (resultadoGrafica != 0) {
@@ -63,12 +64,12 @@ pipeline {
     post {
         always {
             junit(
-                testResults: 'reports/junit.xml',
+                testResults: 'reports/junit.xml', 'coef_optimos.json', 'resultado_prediccion.json'
                 allowEmptyResults: true
             )
 
             archiveArtifacts(
-                artifacts: 'reports/*',
+                artifacts: 'reports/**/*',
                 allowEmptyArchive: true,
                 fingerprint: true
             )

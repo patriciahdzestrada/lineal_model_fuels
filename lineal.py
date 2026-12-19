@@ -126,11 +126,17 @@ def main():
         "metricas_modelos": df_resultados.to_dict(orient="records"),
     }
 
+    with open(directorio_artifacts / "coef_optimos.json", "w", encoding="utf-8") as f:
+        json.dump(df_coefs.to_dict(orient="records"), f, indent=4, ensure_ascii=False)
+    
+    print(f"\nPredicción guardada en: {directorio_artifacts / 'coef_optimos.json'}")
+    
+
     with open(directorio_artifacts / "resultado_prediccion.json", "w", encoding="utf-8") as f:
         json.dump(resumen, f, indent=4, ensure_ascii=False)
 
     print(f"\nPredicción guardada en: {directorio_artifacts / 'resultado_prediccion.json'}")
-    return prediccion
+    return prediccion, df_coefs
 
 
 if __name__ == "__main__":
