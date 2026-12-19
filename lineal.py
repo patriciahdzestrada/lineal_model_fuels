@@ -67,7 +67,7 @@ def main():
             StandardScaler(), Lasso(alpha=0.001, max_iter=10000)
         ),
         "LassoCV (óptimo)": make_pipeline(
-            StandardScaler(), LassoCV(n_alphas=100, random_state=1, max_iter=10000)
+            StandardScaler(), LassoCV(random_state=1, max_iter=10000)
         ),
     }
 
